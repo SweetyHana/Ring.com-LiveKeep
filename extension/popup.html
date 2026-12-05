@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LiveKeep for Ring.com</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popover">
+    <header class="hero">
+      <div class="hero-brand">
+        <img class="brand-icon" src="icons/icon-48.png" alt="LiveKeep" width="38" height="38">
+        <div class="hero-copy">
+          <h1>LiveKeep</h1>
+          <p class="tagline">for Ring.com Live View</p>
+        </div>
+      </div>
+      <label class="apple-switch apple-switch-power" for="enabled-toggle" title="Enable or pause LiveKeep">
+        <input id="enabled-toggle" type="checkbox" checked aria-label="Enable LiveKeep">
+        <span class="switch-track" aria-hidden="true"></span>
+        <span id="power-label" class="sr-only">ON</span>
+      </label>
+    </header>
+
+    <section class="status" data-state="checking" aria-label="Extension status">
+      <span class="dot" aria-hidden="true"></span>
+      <div class="status-copy">
+        <strong id="status-title">Checking Live View…</strong>
+        <span id="status-text">Looking for an active Ring.com camera session.</span>
+      </div>
+    </section>
+
+    <section id="camera-section" class="section-block cameras" aria-label="Cameras and local live preview" hidden>
+      <div id="preview-box" class="preview-box" hidden>
+        <div class="preview-stage">
+          <img id="preview-img" class="preview-img" alt="Local Live View stream" hidden>
+          <div id="preview-placeholder" class="preview-placeholder">
+            <span id="preview-spinner" class="spinner-ring" aria-hidden="true"></span>
+            <span id="preview-placeholder-text">Connecting to camera…</span>
+            <button id="preview-login-btn" class="preview-login-btn" type="button" hidden>Open Ring.com Sign-In</button>
+          </div>
+
+          <div class="preview-overlay-top">
+            <span class="live-tag">
+              <span id="preview-dot" class="live-dot" data-state="connecting" aria-hidden="true"></span>
+              <span id="preview-name">Live View</span>
+            </span>
+            <div class="overlay-top-actions">
+              <button id="preview-tab-btn" class="glass-icon-btn" type="button" title="Open in Ring.com tab" aria-label="Open in Ring.com tab">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M6.5 3.5h6v6"/>
+                  <path d="M12.5 3.5l-8 8"/>
+                </svg>
+              </button>
+              <button id="preview-close-btn" class="glass-icon-btn" type="button" title="Close inline viewer" aria-label="Close inline viewer">
+                <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" aria-hidden="true">
+                  <path d="M4.25 4.25l7.5 7.5M11.75 4.25l-7.5 7.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="preview-dock" role="toolbar" aria-label="Camera audio and microphone controls">
+            <button id="preview-sound-btn" class="dock-btn" type="button" data-active="false" title="Toggle camera audio (saved automatically)">
+              <svg class="icon-on" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 6.2h2.6l3.4-2.9v9.4L5.1 9.8H2.5a.8.8 0 0 1-.8-.8V7a.8.8 0 0 1 .8-.8z"/>
+                <path d="M11 5.6a3.4 3.4 0 0 1 0 4.8"/>
+                <path d="M13 3.8a6 6 0 0 1 0 8.4"/>
+              </svg>
+              <svg class="icon-off" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2.5 6.2h2.6l3.4-2.9v9.4L5.1 9.8H2.5a.8.8 0 0 1-.8-.8V7a.8.8 0 0 1 .8-.8z"/>
+                <path d="M11 6l3.4 4M14.4 6L11 10"/>
+              </svg>
+              <span class="dock-label">Muted</span>
+            </button>
+
+            <span class="dock-divider" aria-hidden="true"></span>
+
+            <button id="preview-mic-btn" class="dock-btn dock-btn-mic" type="button" data-active="false" title="Toggle microphone (auto-mutes when popup closes)">
+              <svg class="icon-on" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5.75" y="1.75" width="4.5" height="7.5" rx="2.25"/>
+                <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0"/>
+                <path d="M8 12v2.25M5.75 14.25h4.5"/>
+              </svg>
+              <svg class="icon-off" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5.75" y="1.75" width="4.5" height="7.5" rx="2.25"/>
+                <path d="M3.5 7.5a4.5 4.5 0 0 0 9 0"/>
+                <path d="M8 12v2.25M5.75 14.25h4.5"/>
+                <path d="M2.5 2.5l11 11"/>
+              </svg>
+              <span class="dock-label">Mic</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="preview-mic-hint" class="preview-hint" hidden>
+          <span>Mic didn’t turn on? Tap the <strong>↗</strong> button once to allow microphone access on Ring.com.</span>
+        </div>
+      </div>
+
+      <div class="section-head">
+        <h2>Cameras</h2>
+        <span id="camera-count" class="section-meta">0 cameras</span>
+      </div>
+
+      <div class="grouped-card">
+        <ul id="camera-list" class="camera-list"></ul>
+        <p id="camera-empty-hint" class="camera-hint" hidden>Open Ring.com once to load your cameras locally so you can view them directly here.</p>
+      </div>
+    </section>
+
+    <section class="section-block controls" aria-label="Controls">
+      <button id="scan-btn" class="action-btn" type="button">
+        <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M13.2 8a5.2 5.2 0 1 1-1.3-3.45"/>
+          <path d="M13.5 2.5v2.8h-2.8"/>
+        </svg>
+        <span>Check &amp; Reconnect Now</span>
+      </button>
+
+      <div class="grouped-card settings-group">
+        <label class="setting-row" for="keep-awake-toggle">
+          <span class="setting-copy">
+            <strong>Keep tab always active</strong>
+            <small>Prevents Ring's 1-minute background pause when switching tabs.</small>
+          </span>
+          <span class="apple-switch">
+            <input id="keep-awake-toggle" type="checkbox" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <label class="setting-row" for="reload-toggle">
+          <span class="setting-copy">
+            <strong>Auto-reload on freeze</strong>
+            <small>Reloads the page if the stream freezes or reconnect stops responding.</small>
+          </span>
+          <span class="apple-switch">
+            <input id="reload-toggle" type="checkbox" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+          </span>
+        </label>
+
+        <details class="diagnostics">
+          <summary class="disclosure-row">
+            <span>Diagnostic Log</span>
+            <svg class="chevron" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M6 3.5l4.5 4.5L6 12.5"/>
+            </svg>
+          </summary>
+          <ul id="log-list" class="log-list">
+            <li class="log-empty">No events recorded yet.</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+    <footer class="popover-footer">
+      <a
+        class="coffee-btn"
+        href="https://buymeacoffee.com/hanagoetzem"
+        target="_blank"
+        rel="noopener noreferrer"
+        title="Support LiveKeep on Buy Me a Coffee"
+      >
+        <svg class="coffee-icon" viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4.2 8.2h9.2v4.3a4.3 4.3 0 0 1-4.3 4.3H8.5a4.3 4.3 0 0 1-4.3-4.3V8.2z"/>
+          <path d="M13.4 9.3h1.6a2 2 0 0 1 0 4h-1.6"/>
+          <path d="M6.8 5.2c0-1 .8-1.3.8-2.2"/>
+          <path d="M9.8 5.2c0-1 .8-1.3.8-2.2"/>
+        </svg>
+        <span>Buy me a coffee</span>
+      </a>
+
+      <div class="links" aria-label="Feedback and privacy">
+        <button id="feedback-btn" class="text-link link-btn" type="button" aria-expanded="false" aria-controls="feedback-panel">Feedback / Report bugs</button>
+        <span class="link-sep" aria-hidden="true">·</span>
+        <a class="text-link" href="https://sweetyhana.github.io/Ring.com-LiveKeep/privacy.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>
+      </div>
+
+      <div id="feedback-panel" class="feedback-panel" hidden>
+        <span class="feedback-email" id="feedback-email">hanagoetze@gmail.com</span>
+        <div class="feedback-actions">
+          <button id="copy-email-btn" class="pill-btn pill-btn-blue" type="button">Copy</button>
+          <a class="pill-btn feedback-mail-link" href="mailto:hanagoetze@gmail.com?subject=LiveKeep%20for%20Ring.com%20Feedback%20%2F%20Bug%20Report">Open mail</a>
+        </div>
+      </div>
+
+      <p class="disclaimer">Unofficial community extension. Not affiliated with Ring or Amazon.</p>
+      <p class="version-line">v1.0 Stable · Runs locally in your browser</p>
+    </footer>
+  </main>
+  <script src="popup.js"></script>
+</body>
+</html>

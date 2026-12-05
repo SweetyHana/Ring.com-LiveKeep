@@ -1,0 +1,6 @@
+{
+  "name": "LiveKeep for Ring.com v6.5.0",
+  "description": "Überarbeitete Chrome-Erweiterung für Ring.com Live View mit Fehlerbehebungen, Quellcode-Inspektor, Popup-Vorschau und direktem ZIP-Download.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

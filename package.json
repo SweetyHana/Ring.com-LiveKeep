@@ -1,0 +1,12 @@
+{
+  "name": "livekeep-for-ring",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "LiveKeep for Ring.com Chrome extension (v1.0 Stable)",
+  "scripts": {
+    "dev": "node -e \"import('node:http').then(({default:h})=>import('node:fs').then(({default:f})=>h.createServer((_,r)=>{r.writeHead(200,{'content-type':'text/html;charset=utf-8'});r.end(f.readFileSync('docs/privacy.html'))}).listen(3000,'0.0.0.0')))\"",
+    "build": "node -e \"import fs from 'node:fs';const m=JSON.parse(fs.readFileSync('extension/manifest.json','utf8'));if(m.version!=='1.0.0'||m.version_name!=='1.0 Stable')throw new Error('Unexpected version');const req=['extension/manifest.json','extension/keep-awake.js','extension/content.js','extension/service-worker.js','extension/popup.html','extension/popup.css','extension/popup.js','extension/privacy.html','extension/icons/icon-16.png','extension/icons/icon-32.png','extension/icons/icon-48.png','extension/icons/icon-128.png','docs/privacy.html','PRIVACY.md','livekeep-for-ring-v1.0.0.zip'];for(const p of req)if(!fs.existsSync(p))throw new Error('Missing '+p);if(fs.readFileSync('docs/privacy.html','utf8')!==fs.readFileSync('extension/privacy.html','utf8'))throw new Error('Privacy HTML out of sync');console.log('LiveKeep v1.0 Stable (1.0.0) extension package verified.')\"",
+    "lint": "node --check extension/keep-awake.js && node --check extension/content.js && node --check extension/service-worker.js && node --check extension/popup.js && node -e \"JSON.parse(await import('node:fs').then(m=>m.readFileSync('extension/manifest.json','utf8')))\""
+  }
+}
